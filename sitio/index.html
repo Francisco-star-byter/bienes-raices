@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Portal inmobiliario en Santa Marta. Encuentra apartamentos, apartaestudios y propiedades en renta con asesoría personalizada." />
+  <title>Inmobiliaria Santa Marta | Tu propiedad en el Caribe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- NAVBAR — inyectado por components.js -->
+  <div id="navbar-placeholder"></div>
+
+  <!-- ══════════════════════════════════════════
+       HERO + BUSCADOR
+  ══════════════════════════════════════════ -->
+  <section class="hero" id="inicio" aria-label="Portada principal">
+    <div class="hero-overlay" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <span class="hero-tag">Portal Inmobiliario · Santa Marta</span>
+      <h1 class="hero-title">Encuentra tu lugar<br />en el <em>Caribe</em></h1>
+      <p class="hero-sub">Apartamentos, estudios y casas en las mejores zonas.<br />Asesoría personalizada sin costo.</p>
+    </div>
+
+    <!-- Buscador -->
+    <div class="search-wrap">
+      <form class="search-box" id="searchForm" role="search" aria-label="Buscar propiedades" novalidate>
+
+        <div class="search-field">
+          <label for="searchTipo">Tipo</label>
+          <select id="searchTipo" name="tipo" aria-label="Tipo de propiedad">
+            <option value="">Cualquier tipo</option>
+            <option value="apartamento">Apartamento</option>
+            <option value="apartaestudio">Apartaestudio</option>
+            <option value="casa">Casa</option>
+            <option value="renta">En Renta</option>
+          </select>
+        </div>
+
+        <div class="search-divider" aria-hidden="true"></div>
+
+        <div class="search-field">
+          <label for="searchPrecio">Presupuesto</label>
+          <select id="searchPrecio" name="precio" aria-label="Rango de precio">
+            <option value="">Sin límite</option>
+            <option value="precio-asc">Menor precio primero</option>
+            <option value="precio-desc">Mayor precio primero</option>
+          </select>
+        </div>
+
+        <div class="search-divider" aria-hidden="true"></div>
+
+        <div class="search-field">
+          <label for="searchUbicacion">Ubicación</label>
+          <input type="text" id="searchUbicacion" name="ubicacion" placeholder="Barrio o zona..." aria-label="Ubicación" />
+        </div>
+
+        <button type="submit" class="btn-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          Buscar
+        </button>
+
+      </form>
+    </div><!-- /search-wrap -->
+
+    <!-- Stats -->
+    <div class="hero-stats" aria-label="Estadísticas del portal">
+      <div class="hero-stat">
+        <span class="hero-stat-num">+500</span>
+        <span class="hero-stat-label">Propiedades</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">+350</span>
+        <span class="hero-stat-label">Clientes felices</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">10+</span>
+        <span class="hero-stat-label">Años de experiencia</span>
+      </div>
+    </div>
+
+    <div class="scroll-down" aria-hidden="true">
+      <span></span>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       PROPIEDADES DESTACADAS
+  ══════════════════════════════════════════ -->
+  <section id="destacadas" aria-labelledby="destacadas-title">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow">Selección editorial</span>
+        <h2 class="section-title" id="destacadas-title">Propiedades destacadas</h2>
+        <div class="divider"></div>
+        <p class="section-subtitle">Seleccionadas por ubicación, calidad y potencial de valorización.</p>
+      </div>
+
+      <!-- Se llena por JS con las propiedades destacadas === true -->
+      <div class="grid-propiedades" id="gridDestacadas" aria-label="Propiedades destacadas"></div>
+
+      <div class="see-all-bar reveal">
+        <a href="propiedades.html" class="btn btn-primary">
+          Ver todas las propiedades
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       CATEGORÍAS RÁPIDAS
+  ══════════════════════════════════════════ -->
+  <section class="section-bg" aria-labelledby="cats-title">
+    <div class="container">
+      <div class="section-header center reveal">
+        <span class="eyebrow">Explora por categoría</span>
+        <h2 class="section-title" id="cats-title">¿Qué estás buscando?</h2>
+        <div class="divider"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;" class="reveal">
+
+        <a href="propiedades.html?tipo=apartamento" class="cat-card" aria-label="Ver apartamentos">
+          <div class="cat-img" style="background:url('https://images.unsplash.com/photo-1486325212027-8081e485255e?auto=format&fit=crop&w=600&q=80') center/cover;"></div>
+          <div class="cat-body">
+            <h3>Apartamentos</h3>
+            <span>Ver disponibles →</span>
+          </div>
+        </a>
+
+        <a href="propiedades.html?tipo=apartaestudio" class="cat-card" aria-label="Ver apartaestudios">
+          <div class="cat-img" style="background:url('https://images.unsplash.com/photo-1555636222-cae831e670b3?auto=format&fit=crop&w=600&q=80') center/cover;"></div>
+          <div class="cat-body">
+            <h3>Apartaestudios</h3>
+            <span>Ver disponibles →</span>
+          </div>
+        </a>
+
+        <a href="propiedades.html?tipo=casa" class="cat-card" aria-label="Ver casas">
+          <div class="cat-img" style="background:url('https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=600&q=80') center/cover;"></div>
+          <div class="cat-body">
+            <h3>Casas</h3>
+            <span>Ver disponibles →</span>
+          </div>
+        </a>
+
+        <a href="propiedades.html?tipo=renta" class="cat-card" aria-label="Ver propiedades en renta">
+          <div class="cat-img" style="background:url('https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=600&q=80') center/cover;"></div>
+          <div class="cat-body">
+            <h3>En Renta</h3>
+            <span>Ver disponibles →</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════
+       CTA NOSOTROS
+  ══════════════════════════════════════════ -->
+  <section aria-label="Conoce la empresa">
+    <div class="container">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;" class="reveal">
+        <div>
+          <span class="eyebrow">Más de 10 años en el mercado</span>
+          <h2 class="section-title">Asesoría real,<br />resultados concretos</h2>
+          <div class="divider"></div>
+          <p style="color:var(--gray-500);margin-bottom:28px;font-size:.97rem;">No somos un portal de anuncios. Somos asesores especializados que conocen el mercado de Santa Marta a fondo. Te acompañamos desde la búsqueda hasta la firma.</p>
+          <a href="nosotros.html" class="btn btn-outline">Conocer el equipo →</a>
+        </div>
+        <div style="height:420px;border-radius:var(--radius);overflow:hidden;background:var(--gray-100);">
+          <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=900&q=80" alt="Equipo de asesores inmobiliarios" style="width:100%;height:100%;object-fit:cover;" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- FOOTER — inyectado por components.js -->
+  <div id="footer-placeholder"></div>
+
+
+  <!-- ── ESTILOS INLINE para categorías (pocas líneas, no justifican archivo aparte) ── -->
+  <style>
+    .cat-card {
+      display: flex; flex-direction: column;
+      border-radius: var(--radius); overflow: hidden;
+      border: 1px solid var(--gray-100);
+      transition: transform var(--transition), box-shadow var(--transition);
+      background: var(--white);
+    }
+    .cat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .cat-img { height: 180px; background: var(--gray-100); }
+    .cat-body { padding: 18px; }
+    .cat-body h3 { font-family: var(--font-display); font-size: 1.25rem; margin-bottom: 6px; }
+    .cat-body span { font-size: 0.8rem; color: var(--gray-500); font-weight: 500; }
+    @media (max-width: 768px) {
+      section > .container > div[style*="grid-template-columns:1fr 1fr"] { grid-template-columns: 1fr !important; }
+    }
+  </style>
+
+  <!-- Scripts: orden importa -->
+  <script src="data.js"></script>
+  <script src="api.js"></script>
+  <script src="components.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const grid = document.getElementById('gridDestacadas');
+      grid.innerHTML = '<p style="color:var(--gray-500);padding:40px 0;">Cargando propiedades...</p>';
+
+      await cargarPropiedades();
+
+      const destacadas = PROPIEDADES.filter(p => p.destacada && p.disponible);
+      if (!destacadas.length) {
+        grid.innerHTML = '<p style="color:var(--gray-500);padding:40px 0;">No hay propiedades destacadas por el momento.</p>';
+      } else {
+        grid.innerHTML = destacadas.map(p => crearTarjeta(p, false)).join('');
+        grid.querySelectorAll('.card').forEach((c, i) => {
+          c.classList.add('reveal');
+          c.style.transitionDelay = `${i * 0.07}s`;
+        });
+      }
+      initReveal();
+      initBuscador();
+    });
+  </script>
+</body>
+</html>

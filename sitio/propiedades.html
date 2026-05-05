@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Listado completo de propiedades en Santa Marta. Filtra por tipo, precio y zona." />
+  <title>Propiedades | Inmobiliaria Santa Marta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <div id="navbar-placeholder"></div>
+
+  <!-- ══════════════════════════════════════════
+       PAGE HEADER
+  ══════════════════════════════════════════ -->
+  <header class="page-header" aria-label="Encabezado de página">
+    <div class="container">
+      <span class="eyebrow">Portafolio completo</span>
+      <h1 class="section-title">Propiedades disponibles</h1>
+      <p class="section-subtitle">Explora nuestro catálogo. Filtra por tipo o precio para encontrar lo que buscas.</p>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       BARRA DE FILTROS (sticky debajo del navbar)
+
+       CÓMO AGREGAR UN FILTRO NUEVO:
+       1. Agrega un <button class="filter-btn" data-tipo="nuevo">Nuevo</button>
+       2. En data.js, asegúrate de que las propiedades tengan tipo:"nuevo"
+       Los filtros funcionan automáticamente.
+  ══════════════════════════════════════════ -->
+  <div class="filters-bar" id="filtersBar" role="region" aria-label="Filtros de propiedades">
+    <div class="filters-inner">
+
+      <!-- Filtros de tipo -->
+      <button class="filter-btn active" data-tipo="todos" aria-pressed="true">Todos</button>
+      <button class="filter-btn" data-tipo="apartamento" aria-pressed="false">Apartamentos</button>
+      <button class="filter-btn" data-tipo="apartaestudio" aria-pressed="false">Apartaestudios</button>
+      <button class="filter-btn" data-tipo="casa" aria-pressed="false">Casas</button>
+      <button class="filter-btn" data-tipo="renta" aria-pressed="false">En Renta</button>
+
+      <div class="filter-divider" aria-hidden="true"></div>
+
+      <!-- Ordenar -->
+      <select class="filter-select" id="ordenSelect" aria-label="Ordenar propiedades">
+        <option value="default">Ordenar por...</option>
+        <option value="precio-asc">Menor precio</option>
+        <option value="precio-desc">Mayor precio</option>
+        <option value="area-desc">Mayor área</option>
+      </select>
+
+      <!-- Contador -->
+      <span class="filter-count" id="propCount" aria-live="polite">— propiedades</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       GRID DE PROPIEDADES (dinámico)
+  ══════════════════════════════════════════ -->
+  <main>
+    <div class="propiedades-layout">
+      <div class="grid-propiedades" id="gridPropiedades" role="list" aria-label="Lista de propiedades">
+        <!-- Se llena dinámicamente por initFiltros() en script.js -->
+        <p style="color:var(--gray-500);padding:40px 0;">Cargando propiedades...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <div id="footer-placeholder"></div>
+
+  <!-- ── ESTILOS INLINE para page header ── -->
+  <style>
+    .page-header {
+      padding: calc(var(--nav-h) + 52px) 0 48px;
+      border-bottom: 1px solid var(--gray-100);
+      background: var(--white);
+    }
+  </style>
+
+  <script src="data.js"></script>
+  <script src="api.js"></script>
+  <script src="components.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await cargarPropiedades();
+      // Leer params del buscador de index.html y preseleccionar filtro
+      const params = new URLSearchParams(window.location.search);
+      const tipoPre    = params.get('tipo');
+      const precioPre  = params.get('precio');
+      const ubicPre    = params.get('ubicacion');
+
+      // Preseleccionar botón de tipo si viene de la búsqueda
+      if (tipoPre) {
+        document.querySelectorAll('.filter-btn[data-tipo]').forEach(btn => {
+          const isMatch = btn.dataset.tipo === tipoPre;
+          btn.classList.toggle('active', isMatch);
+          btn.setAttribute('aria-pressed', String(isMatch));
+        });
+      }
+
+      // Preseleccionar orden si viene de búsqueda
+      if (precioPre) {
+        const sel = document.getElementById('ordenSelect');
+        if (sel) sel.value = precioPre;
+      }
+
+      // Inicializar filtros (renderiza las propiedades)
+      initFiltros();
+
+      // Si hay búsqueda por ubicación, aplicar filtro adicional
+      // (filtra las tarjetas ya renderizadas por texto de ubicación)
+      if (ubicPre) {
+        const grid = document.getElementById('gridPropiedades');
+        if (grid) {
+          grid.querySelectorAll('.card').forEach(card => {
+            const id = parseInt(card.dataset.id);
+            const prop = PROPIEDADES.find(p => p.id === id);
+            if (prop) {
+              const match = prop.ubicacion.toLowerCase().includes(ubicPre.toLowerCase())
+                         || prop.ciudad.toLowerCase().includes(ubicPre.toLowerCase());
+              card.style.display = match ? '' : 'none';
+            }
+          });
+        }
+      }
+
+      // Accesibilidad: actualizar aria-pressed en botones de filtro
+      document.querySelectorAll('.filter-btn[data-tipo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn[data-tipo]').forEach(b =>
+            b.setAttribute('aria-pressed', String(b === btn))
+          );
+        });
+      });
+    });
+  </script>
+</body>
+</html>

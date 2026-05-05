@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Outfit', sans-serif; background: #f4f4f5; color: #111; }
+
+    /* NAVBAR */
+    .navbar {
+      background: #111;
+      color: #fff;
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .navbar h1 { font-size: 1rem; font-weight: 600; }
+    .navbar-right { display: flex; gap: 12px; align-items: center; }
+    .btn { padding: 8px 18px; border-radius: 8px; font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; }
+    .btn-gold  { background: #c9a96e; color: #fff; }
+    .btn-gold:hover  { background: #b8945a; }
+    .btn-ghost { background: transparent; color: #aaa; border: 1.5px solid #333; }
+    .btn-ghost:hover { color: #fff; border-color: #666; }
+    .btn-red   { background: #dc2626; color: #fff; }
+    .btn-red:hover   { background: #b91c1c; }
+
+    /* MAIN */
+    .main { max-width: 1100px; margin: 0 auto; padding: 36px 24px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+    .top-bar h2 { font-size: 1.4rem; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .stat-card { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 6px rgba(0,0,0,.06); }
+    .stat-card .num { font-size: 2rem; font-weight: 700; }
+    .stat-card .lbl { font-size: 0.78rem; color: #888; margin-top: 4px; }
+
+    /* TABLA */
+    .table-wrap { background: #fff; border-radius: 14px; box-shadow: 0 1px 6px rgba(0,0,0,.06); overflow: hidden; }
+    .table-header { padding: 20px 24px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; align-items: center; }
+    .table-header h3 { font-size: 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #fafafa; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #888; font-weight: 600; padding: 12px 16px; text-align: left; }
+    td { padding: 14px 16px; font-size: 0.88rem; border-top: 1px solid #f4f4f5; vertical-align: middle; }
+    tr:hover td { background: #fafafa; }
+    .img-thumb { width: 52px; height: 40px; object-fit: cover; border-radius: 6px; background: #f0f0f0; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .badge-green { background: #dcfce7; color: #16a34a; }
+    .badge-gray  { background: #f4f4f5; color: #888; }
+    .badge-gold  { background: #fef3c7; color: #92400e; }
+    .actions { display: flex; gap: 8px; }
+    .btn-sm { padding: 5px 12px; font-size: 0.78rem; border-radius: 6px; }
+    .empty { text-align: center; padding: 60px; color: #aaa; }
+    .search-input {
+      padding: 8px 14px;
+      border: 1.5px solid #e4e4e7;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      width: 220px;
+    }
+    .search-input:focus { border-color: #111; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <h1>Inmobiliaria Santa Marta — Admin</h1>
+    <div class="navbar-right">
+      <a href="nueva.html" class="btn btn-gold">+ Nueva propiedad</a>
+      <button class="btn btn-ghost" id="logoutBtn">Salir</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <div class="top-bar">
+      <h2>Propiedades</h2>
+      <input class="search-input" id="searchInput" type="text" placeholder="Buscar por título..." />
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <h3>Todas las propiedades</h3>
+        <span id="countLabel" style="font-size:0.82rem;color:#888;"></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Foto</th>
+            <th>Título</th>
+            <th>Tipo</th>
+            <th>Precio</th>
+            <th>Ubicación</th>
+            <th>Estado</th>
+            <th>Destacada</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const API = window.location.origin;
+    const token = localStorage.getItem('admin_token');
+    if (!token) window.location.href = 'index.html';
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('admin_token');
+      window.location.href = 'index.html';
+    });
+
+    let PROPIEDADES = [];
+
+    async function cargar() {
+      const res = await fetch(`${API}/api/propiedades/todas`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.status === 401) { localStorage.removeItem('admin_token'); window.location.href = 'index.html'; return; }
+      PROPIEDADES = await res.json();
+      renderStats();
+      renderTabla(PROPIEDADES);
+    }
+
+    function renderStats() {
+      const total       = PROPIEDADES.length;
+      const disponibles = PROPIEDADES.filter(p => p.disponible).length;
+      const destacadas  = PROPIEDADES.filter(p => p.destacada).length;
+      const tipos = [...new Set(PROPIEDADES.map(p => p.tipo))].length;
+      document.getElementById('stats').innerHTML = `
+        <div class="stat-card"><div class="num">${total}</div><div class="lbl">Total propiedades</div></div>
+        <div class="stat-card"><div class="num">${disponibles}</div><div class="lbl">Disponibles</div></div>
+        <div class="stat-card"><div class="num">${destacadas}</div><div class="lbl">Destacadas</div></div>
+        <div class="stat-card"><div class="num">${tipos}</div><div class="lbl">Tipos distintos</div></div>
+      `;
+    }
+
+    function formatPrecio(p) {
+      return p < 10000000
+        ? `$${p.toLocaleString('es-CO')}/mes`
+        : `$${p.toLocaleString('es-CO')}`;
+    }
+
+    function renderTabla(lista) {
+      document.getElementById('countLabel').textContent = `${lista.length} propiedad${lista.length !== 1 ? 'es' : ''}`;
+      const tbody = document.getElementById('tbody');
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty">No hay propiedades</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = lista.map(p => {
+        const img = p.imagenes[0]
+          ? `<img class="img-thumb" src="${p.imagenes[0].startsWith('/uploads') ? API + p.imagenes[0] : p.imagenes[0]}" />`
+          : `<div class="img-thumb"></div>`;
+        const tipoMap = { apartamento:'Apartamento', apartaestudio:'Apartaestudio', casa:'Casa', renta:'En Renta' };
+        return `
+          <tr>
+            <td>${img}</td>
+            <td><strong>${p.titulo}</strong></td>
+            <td>${tipoMap[p.tipo] || p.tipo}</td>
+            <td>${formatPrecio(p.precio)}</td>
+            <td>${p.ubicacion}</td>
+            <td><span class="badge ${p.disponible ? 'badge-green' : 'badge-gray'}">${p.disponible ? 'Disponible' : 'No disponible'}</span></td>
+            <td>${p.destacada ? '<span class="badge badge-gold">★ Destacada</span>' : '—'}</td>
+            <td>
+              <div class="actions">
+                <a href="nueva.html?id=${p.id}" class="btn btn-ghost btn-sm">Editar</a>
+                <button class="btn btn-red btn-sm" onclick="eliminar(${p.id}, '${p.titulo.replace(/'/g,'')}')">Eliminar</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      renderTabla(PROPIEDADES.filter(p => p.titulo.toLowerCase().includes(q) || p.ubicacion.toLowerCase().includes(q)));
+    });
+
+    async function eliminar(id, titulo) {
+      if (!confirm(`¿Eliminar "${titulo}"? Esta acción no se puede deshacer.`)) return;
+      await fetch(`${API}/api/propiedades/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      cargar();
+    }
+
+    cargar();
+  </script>
+</body>
+</html>

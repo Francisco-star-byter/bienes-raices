@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- El title y description se actualizan dinámicamente por renderDetalle() en script.js -->
+  <meta name="description" content="Detalle de propiedad — Inmobiliaria Santa Marta" />
+  <title>Propiedad | Inmobiliaria Santa Marta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <div id="navbar-placeholder"></div>
+
+  <!-- ══════════════════════════════════════════
+       CONTENIDO DINÁMICO
+       Todo el HTML del detalle se inyecta aquí
+       por la función renderDetalle() en script.js
+  ══════════════════════════════════════════ -->
+  <main id="detalleWrap" aria-label="Detalle de la propiedad">
+    <!-- Estado de carga -->
+    <div style="padding:120px 28px;text-align:center;color:var(--gray-500);">
+      Cargando propiedad...
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <div id="footer-placeholder"></div>
+
+  <script src="data.js"></script>
+  <script src="api.js"></script>
+  <script src="components.js"></script>
+  <script src="script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await renderDetalle();
+    });
+  </script>
+</body>
+</html>

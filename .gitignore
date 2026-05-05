@@ -1,0 +1,17 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (contiene contraseñas)
+.env
+backend/.env
+
+# Base de datos local
+backend/*.db
+backend/*.sqlite
+
+# Imágenes subidas localmente
+backend/uploads/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
